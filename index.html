@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Gym — Drill the math, master the decisions.</title>
+    <meta name="description" content="Short, focused poker drills across combinatorics, equity, outs, and pot math. Foundation → Applied → Mastery. Practice only — no real-money gambling.">
+    <link rel="icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        :root {
+            --ink: #0F172A;
+            --ink-soft: #334155;
+            --muted-ink: #64748B;
+            --surface: #F8FAFC;
+            --surface-card: #FFFFFF;
+            --surface-muted: #EEF2F6;
+            --stroke: #E2E8F0;
+            --indigo: #6366F1;
+            --emerald: #10B981;
+            --amber: #F59E0B;
+            --violet: #8B5CF6;
+            --red: #EF4444;
+        }
+
+        body {
+            background-color: var(--surface);
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(248, 250, 252, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--stroke);
+            padding: 14px 0;
+        }
+        .nav-inner {
+            max-width: 960px; margin: 0 auto; padding: 0 24px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand {
+            font-size: 18px; font-weight: 800; color: var(--ink);
+            text-decoration: none; letter-spacing: -0.2px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .nav-brand-mark {
+            width: 28px; height: 28px;
+            background: var(--ink); color: white;
+            border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 13px; letter-spacing: 0;
+        }
+        .nav-links a {
+            margin-left: 22px; color: var(--muted-ink); text-decoration: none;
+            font-size: 14px; font-weight: 600;
+            transition: color 0.15s;
+        }
+        .nav-links a:hover { color: var(--ink); }
+
+        /* Container */
+        .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+        .container-narrow { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+        /* Hero */
+        .hero { padding: 140px 0 70px; text-align: center; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--surface-card);
+            border: 1px solid var(--stroke);
+            color: var(--ink-soft); font-size: 13px; font-weight: 600;
+            padding: 6px 14px; border-radius: 999px; margin-bottom: 22px;
+            letter-spacing: 0.1px;
+        }
+        .hero-badge-dot {
+            width: 6px; height: 6px; border-radius: 999px;
+            background: var(--emerald);
+        }
+        .hero h1 {
+            font-size: clamp(40px, 6vw, 60px); font-weight: 800;
+            color: var(--ink); line-height: 1.05; margin-bottom: 18px;
+            letter-spacing: -1.5px;
+        }
+        .hero h1 .accent { color: var(--indigo); }
+        .hero p.lede {
+            font-size: 19px; color: var(--ink-soft); max-width: 580px;
+            margin: 0 auto 28px; line-height: 1.5;
+        }
+        .hero-disclaimer {
+            font-size: 13px; color: var(--muted-ink);
+            margin-top: 12px;
+        }
+
+        /* Section base */
+        section.band { padding: 80px 0; }
+        section.band-tight { padding: 56px 0; }
+        .eyebrow {
+            display: block;
+            font-size: 12px; font-weight: 700;
+            color: var(--muted-ink); letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: clamp(28px, 4vw, 36px); font-weight: 800; color: var(--ink);
+            margin-bottom: 16px; letter-spacing: -0.6px; line-height: 1.15;
+        }
+        .section-title.center, .eyebrow.center { text-align: center; }
+        .section-sub {
+            font-size: 17px; color: var(--ink-soft);
+            max-width: 580px; line-height: 1.55;
+            margin-bottom: 36px;
+        }
+        .section-sub.center { margin-left: auto; margin-right: auto; text-align: center; }
+
+        /* Card surface — mirrors in-app CardSurface */
+        .card {
+            background: var(--surface-card);
+            border: 1px solid var(--stroke);
+            border-radius: 20px;
+            padding: 22px;
+        }
+        .card-tight { padding: 18px; border-radius: 16px; }
+
+        /* Module grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+        .module-card {
+            display: flex; flex-direction: column;
+            border-left: 3px solid var(--accent, var(--indigo));
+        }
+        .module-card .mod-mark {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px;
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--accent, var(--indigo));
+            border-radius: 10px;
+            font-weight: 800; font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .module-card h3 {
+            font-size: 17px; font-weight: 700; color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .module-card p {
+            font-size: 14px; color: var(--ink-soft);
+            line-height: 1.55;
+        }
+        .module-card.m1 { --accent: var(--indigo); }
+        .module-card.m1 .mod-mark { background: rgba(99, 102, 241, 0.12); }
+        .module-card.m2 { --accent: var(--emerald); }
+        .module-card.m2 .mod-mark { background: rgba(16, 185, 129, 0.12); }
+        .module-card.m3 { --accent: var(--amber); }
+        .module-card.m3 .mod-mark { background: rgba(245, 158, 11, 0.14); }
+        .module-card.m4 { --accent: var(--violet); }
+        .module-card.m4 .mod-mark { background: rgba(139, 92, 246, 0.14); }
+
+        /* Tier ladder */
+        .tier-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .tier-card { border-top: 3px solid var(--tier-color, var(--ink)); }
+        .tier-card .tier-pill {
+            display: inline-block;
+            font-size: 11px; font-weight: 800;
+            letter-spacing: 1.2px; text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: var(--tier-color);
+            background: var(--tier-bg);
+            margin-bottom: 10px;
+        }
+        .tier-card h4 {
+            font-size: 17px; font-weight: 700; margin-bottom: 6px;
+        }
+        .tier-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+        .tier-card.foundation { --tier-color: var(--emerald); --tier-bg: rgba(16, 185, 129, 0.12); }
+        .tier-card.applied    { --tier-color: var(--amber);   --tier-bg: rgba(245, 158, 11, 0.14); }
+        .tier-card.mastery    { --tier-color: var(--red);     --tier-bg: rgba(239, 68, 68, 0.12); }
+
+        /* Pricing */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .price-card {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .price-card.featured {
+            border-color: var(--ink);
+            box-shadow: 0 0 0 1px var(--ink);
+        }
+        .price-card .plan-name {
+            font-size: 13px; font-weight: 700; letter-spacing: 1.2px;
+            text-transform: uppercase; color: var(--muted-ink);
+        }
+        .price-card .price {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 30px; font-weight: 700; color: var(--ink);
+            letter-spacing: -0.5px;
+        }
+        .price-card .price-period { font-size: 14px; color: var(--muted-ink); }
+        .price-card ul { list-style: none; margin-top: 10px; }
+        .price-card li {
+            font-size: 14px; color: var(--ink-soft); padding: 4px 0;
+            display: flex; align-items: flex-start; gap: 8px;
+        }
+        .price-card li::before {
+            content: ""; flex-shrink: 0;
+            width: 16px; height: 16px;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%2310B981'><path d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 1 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/></svg>");
+            background-repeat: no-repeat; background-position: center;
+            margin-top: 2px;
+        }
+        .best-value-tag {
+            display: inline-block; font-size: 10px; font-weight: 800;
+            letter-spacing: 1.2px; text-transform: uppercase;
+            background: rgba(16, 185, 129, 0.14); color: var(--emerald);
+            padding: 3px 8px; border-radius: 6px;
+            margin-left: 8px; vertical-align: 2px;
+        }
+        .price-note {
+            font-size: 12px; color: var(--muted-ink);
+            text-align: center; margin-top: 18px; line-height: 1.55;
+            max-width: 640px; margin-left: auto; margin-right: auto;
+        }
+
+        /* Support */
+        .support-contact {
+            background: var(--ink); color: white;
+            border: 1px solid var(--ink);
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .support-contact h3 {
+            font-size: 18px; font-weight: 700; margin-bottom: 6px;
+            color: white;
+        }
+        .support-contact p { color: #CBD5E1; font-size: 15px; }
+        .support-contact a {
+            color: white; font-weight: 700; text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .support-contact a:hover { color: #C7D2FE; }
+
+        .faq-list { display: flex; flex-direction: column; gap: 10px; }
+        .faq-item h4 {
+            font-size: 15px; font-weight: 700; color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .faq-item p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.6; }
+
+        /* Legal blocks (Privacy / Terms) */
+        .legal-updated {
+            color: var(--muted-ink); font-size: 13px;
+            margin-bottom: 24px; font-style: italic;
+        }
+        .legal-section { margin-bottom: 22px; }
+        .legal-section h3 {
+            font-size: 17px; font-weight: 700; color: var(--ink);
+            margin-bottom: 8px;
+        }
+        .legal-section p {
+            color: var(--ink-soft); font-size: 15px; line-height: 1.7;
+            margin-bottom: 8px;
+        }
+        .legal-section ul {
+            color: var(--ink-soft); font-size: 15px; line-height: 1.7;
+            margin: 4px 0 8px 22px;
+        }
+        .legal-section li { padding: 2px 0; }
+        .legal-section a {
+            color: var(--ink); text-decoration: underline;
+            text-underline-offset: 3px; font-weight: 600;
+        }
+        .legal-section a:hover { color: var(--indigo); }
+
+        /* Divider */
+        hr.divider {
+            border: none;
+            border-top: 1px solid var(--stroke);
+            margin: 0;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--stroke);
+            padding: 36px 0 48px;
+            text-align: center;
+            background: var(--surface);
+        }
+        footer p { color: var(--muted-ink); font-size: 13px; line-height: 1.6; }
+        footer a { color: var(--muted-ink); text-decoration: none; font-weight: 600; }
+        footer a:hover { color: var(--ink); }
+        .footer-links { margin-bottom: 16px; }
+        .footer-links a { margin: 0 12px; font-size: 14px; }
+        .footer-fineprint { margin-top: 10px; font-size: 12px; }
+
+        @media (max-width: 600px) {
+            .nav-brand { font-size: 16px; }
+            .nav-links a { margin-left: 14px; font-size: 13px; }
+            .hero { padding: 110px 0 40px; }
+            section.band { padding: 56px 0; }
+            section.band-tight { padding: 40px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="#home" class="nav-brand">
+                <span class="nav-brand-mark">PG</span>
+                Poker Gym
+            </a>
+            <div class="nav-links">
+                <a href="#modules">Modules</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#support">Support</a>
+                <a href="#privacy">Privacy</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-badge"><span class="hero-badge-dot"></span> Practice only · No real-money gambling</div>
+            <h1>Drill the math.<br><span class="accent">Master the decisions.</span></h1>
+            <p class="lede">Short, focused poker reps across combinatorics, equity, outs, and pot odds. Foundation → Applied → Mastery, one drill at a time.</p>
+            <p class="hero-disclaimer">Poker Gym is an educational practice app. There is no wagering, no real-money play, and no in-app betting.</p>
+        </div>
+    </section>
+
+    <section class="band" id="modules">
+        <div class="container">
+            <span class="eyebrow center">What you'll drill</span>
+            <h2 class="section-title center">Four modules at launch</h2>
+            <p class="section-sub center">Every module ships with a Foundation tier free, with Applied and Mastery tiers unlocked by Premium. More modules — Preflop, Board Reading, Postflop, River, Hand Reading, and ICM — are in development for future releases.</p>
+            <div class="modules-grid">
+                <div class="card card-tight module-card m1">
+                    <div class="mod-mark">M1</div>
+                    <h3>Combinatorics</h3>
+                    <p>Counting combos and removal effects. The mental math behind every range read — AKo is 12, AKs is 4, AA is 6.</p>
+                </div>
+                <div class="card card-tight module-card m2">
+                    <div class="mod-mark">M2</div>
+                    <h3>Equity Estimation</h3>
+                    <p>The twelve archetypes pros recall in under a second. Overpair vs underpair, suited connector vs overpair, kicker domination.</p>
+                </div>
+                <div class="card card-tight module-card m3">
+                    <div class="mod-mark">M3</div>
+                    <h3>Outs &amp; Equity</h3>
+                    <p>Counting clean outs, converting to equity with the rule of 2 and 4, and discounting tainted outs on dynamic boards.</p>
+                </div>
+                <div class="card card-tight module-card m4">
+                    <div class="mod-mark">M4</div>
+                    <h3>Pot Math</h3>
+                    <p>Pot odds, bluff break-even, EV of a call, MDF, and geometric sizing — the four formulas that anchor every postflop decision.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="band">
+        <div class="container">
+            <span class="eyebrow center">How it works</span>
+            <h2 class="section-title center">Foundation → Applied → Mastery</h2>
+            <p class="section-sub center">Each module's tiers unlock based on your rolling accuracy. Stay above 80% over your last 50 reps and the next tier opens automatically. No grind, no gates beyond your own consistency.</p>
+            <div class="tier-row">
+                <div class="card card-tight tier-card foundation">
+                    <span class="tier-pill">Foundation</span>
+                    <h4>Learn the pattern</h4>
+                    <p>Free for every player. Build the recall: combos, equity archetypes, clean outs, pot odds. Quick, repeatable reps with instant grading.</p>
+                </div>
+                <div class="card card-tight tier-card applied">
+                    <span class="tier-pill">Applied</span>
+                    <h4>Use it under pressure</h4>
+                    <p>Range-size questions, domination patterns, EV of calling, MDF. Tighter tolerances, optional drill timer.</p>
+                </div>
+                <div class="card card-tight tier-card mastery">
+                    <span class="tier-pill">Mastery</span>
+                    <h4>Close the gaps</h4>
+                    <p>Geometric sizing, weighted hand-vs-range, the corner cases. Where the easy heuristics break and you need the actual math.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="band" id="pricing">
+        <div class="container">
+            <span class="eyebrow center">Pricing</span>
+            <h2 class="section-title center">Free to try. Premium to go deeper.</h2>
+            <p class="section-sub center">Foundation drills are free, forever, with a generous daily quota. Premium opens every tier of every shipped module and removes the daily cap.</p>
+            <div class="pricing-grid">
+                <div class="card price-card">
+                    <span class="plan-name">Free</span>
+                    <div class="price">$0</div>
+                    <div class="price-period">forever</div>
+                    <ul>
+                        <li>Foundation tier of every shipped module</li>
+                        <li>3 drills per day</li>
+                        <li>Theory previews (first paragraphs)</li>
+                        <li>Daily challenge: 3 questions</li>
+                    </ul>
+                </div>
+                <div class="card price-card featured">
+                    <span class="plan-name">Premium <span class="best-value-tag">Best value yearly</span></span>
+                    <div class="price">Monthly &amp; yearly</div>
+                    <div class="price-period">priced in your local currency at checkout</div>
+                    <ul>
+                        <li>Unlimited drills across every shipped module + tier</li>
+                        <li>Full theory pages with no paywall fade</li>
+                        <li>Daily challenge: 10 questions</li>
+                        <li>Future modules included as they ship</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="price-note">
+                Subscriptions auto-renew at the end of each billing period unless cancelled at least 24 hours before the end of the period. Manage or cancel anytime from your App Store or Play Store account settings. Cancelling stops the next renewal — your access continues through the period you already paid for. By subscribing you agree to our <a href="#terms">Terms of Use</a> and <a href="#privacy">Privacy Policy</a>.
+            </p>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="band" id="support">
+        <div class="container-narrow">
+            <span class="eyebrow center">Support</span>
+            <h2 class="section-title center">Help &amp; FAQ</h2>
+
+            <div class="card support-contact">
+                <h3>Need a hand?</h3>
+                <p>Email <a href="mailto:nuno@rockhometown.fund">nuno@rockhometown.fund</a> with your question, device, and (if relevant) the time the issue happened. We reply within a few business days.</p>
+            </div>
+
+            <div class="faq-list">
+                <div class="card faq-item">
+                    <h4>Is Poker Gym a real-money poker app?</h4>
+                    <p>No. Poker Gym is a practice and education app. There is no wagering, no in-app betting, no cashout, and no real-money gameplay anywhere in the app. Every drill is a self-graded math or decision exercise.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>Which modules are available today?</h4>
+                    <p>At launch, Poker Gym ships with four modules: Combinatorics, Equity Estimation, Outs &amp; Equity, and Pot Math. Six further modules — Preflop, Board Reading, Postflop, River, Hand Reading, and ICM — are in development and will be added in future updates. Premium subscribers receive new modules as they ship.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>How does Premium work?</h4>
+                    <p>Premium is an auto-renewing subscription billed monthly or yearly through your App Store or Play Store account. It unlocks every tier of every shipped module, removes the daily-drill cap, and extends the daily challenge from 3 to 10 questions. You can cancel anytime in your store's subscription settings.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>How do I cancel my subscription?</h4>
+                    <p>On iOS: open Settings → tap your name → Subscriptions → Poker Gym → Cancel. On Android: open the Play Store app → tap your profile → Payments &amp; subscriptions → Subscriptions → Poker Gym → Cancel. Your access continues until the end of the period you've already paid for.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>How do I restore a purchase on a new device?</h4>
+                    <p>Sign in with the same account you used originally, open Settings inside the app, and tap "Restore purchases". As long as your store account still owns the subscription, Premium will be reactivated.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>How is my progress saved?</h4>
+                    <p>Attempts, accuracy, and unlocked tiers are stored against your Poker Gym account (Supabase Auth). Signing in on another device restores your progress. Guest (anonymous) accounts keep progress on the server but are tied to that single install — sign up with an email or Apple ID to make it portable.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>How do I delete my account?</h4>
+                    <p>Open Settings inside the app and tap "Delete account". This permanently removes your profile, attempts, and progress from our servers. If you have an active subscription, cancel it first in the App Store or Play Store to avoid future charges — account deletion does not cancel store-side subscriptions.</p>
+                </div>
+                <div class="card faq-item">
+                    <h4>What about kids?</h4>
+                    <p>Poker Gym is intended for adult learners interested in poker strategy and probability. It is not designed for children. The app does not knowingly collect personal information from children under 13.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="band" id="privacy">
+        <div class="container-narrow">
+            <span class="eyebrow center">Legal</span>
+            <h2 class="section-title center">Privacy Policy</h2>
+            <p class="legal-updated">Last updated: May 2026</p>
+
+            <div class="legal-section">
+                <h3>Introduction</h3>
+                <p>Poker Gym ("the app", "we", "our") is developed and operated by Nuno Ricardo Moura Fontes. This policy describes what information the app collects, how it is used, who it is shared with, and what choices you have. It applies to the Poker Gym mobile app and any companion services we run to support it.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Information We Collect</h3>
+                <p>We collect only what we need to run an account-based learning app:</p>
+                <ul>
+                    <li><strong>Account data:</strong> email address (if you sign up with email), display name, and an opaque user ID. If you sign in with Apple, we receive a stable Apple user ID and, on the first sign-in only, the name you choose to share.</li>
+                    <li><strong>Progress data:</strong> the drills you have attempted, your answers, accuracy, and timing — the data the app needs to grade you and unlock the next tier.</li>
+                    <li><strong>Settings:</strong> your in-app preferences (game format, table size, drill timer).</li>
+                    <li><strong>Subscription status:</strong> whether you have an active Premium entitlement, surfaced to us by RevenueCat as a yes/no signal plus an anonymous customer ID.</li>
+                </ul>
+                <p>We do not collect your address, phone number, payment card details, or precise location. Payment is handled entirely by Apple or Google — we never see your card.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>How We Use This Information</h3>
+                <ul>
+                    <li>To run your account, save your progress across devices, and grade your drills.</li>
+                    <li>To gate free vs. Premium content according to your subscription status.</li>
+                    <li>To respond to support requests you send us by email.</li>
+                    <li>To protect the service from abuse (e.g. rate-limiting free-tier drill starts).</li>
+                </ul>
+                <p>We do not use your data to build advertising profiles, and we do not sell your data.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Guest (Anonymous) Accounts</h3>
+                <p>You can start using Poker Gym without an email by tapping "Try as guest". A guest account is still backed by a user ID on our servers — your attempts are saved against it — but it is bound to that single installation. Reinstalling the app or switching devices will create a new guest, and the previous one's progress will be inaccessible. To make your progress portable, sign up with email or Apple.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Third-Party Services</h3>
+                <p>Poker Gym uses a small number of third-party services to operate:</p>
+                <ul>
+                    <li><strong>Supabase</strong> — authentication, database, and Edge Functions. Your account record, profile, and attempt history live here.</li>
+                    <li><strong>RevenueCat</strong> — receipt validation and entitlement management for the Premium subscription. RevenueCat sees an anonymous customer ID and your purchase receipt; it does not see your email.</li>
+                    <li><strong>Apple / Google</strong> — handle all payment processing, sign-in with Apple, and store-level account management. Their respective privacy policies apply to anything that happens on their side.</li>
+                </ul>
+                <p>The app does not contain advertising SDKs, third-party trackers, or analytics tools at this time.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Data Retention</h3>
+                <p>Account and progress data are retained for as long as your account exists. When you delete your account from Settings, your profile and attempt history are removed from our servers. Server logs and operational backups may retain residual data for a limited period (typically up to 30 days) before they are rotated out.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Your Choices</h3>
+                <ul>
+                    <li><strong>Access &amp; correction:</strong> view your display name and settings in the app at any time. Email us for a copy of any other data tied to your account.</li>
+                    <li><strong>Deletion:</strong> tap "Delete account" in Settings to permanently remove your account and progress.</li>
+                    <li><strong>Subscription:</strong> manage or cancel via your App Store or Play Store settings.</li>
+                </ul>
+            </div>
+
+            <div class="legal-section">
+                <h3>Children</h3>
+                <p>Poker Gym is intended for an adult audience interested in poker strategy and probability. It is not directed to children under 13, and we do not knowingly collect personal information from children under 13. If you believe a child has provided us with personal data, please email us so we can take appropriate action.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Security</h3>
+                <p>We use industry-standard transport encryption (HTTPS) for all communication between the app and our servers. Sensitive backend operations run inside Supabase Edge Functions with row-level security. No method of electronic transmission or storage is completely secure, and we cannot guarantee absolute security.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>International Users</h3>
+                <p>Your information may be processed on servers located outside the country in which you reside. By using Poker Gym you consent to this transfer. We rely on the standard contractual protections offered by our infrastructure providers (Supabase, Apple, Google, RevenueCat) where applicable.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Changes to This Policy</h3>
+                <p>We may update this policy as the app evolves. Material changes will be reflected on this page along with an updated "Last updated" date. Continued use of the app after a change takes effect means the updated policy applies to you.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>Contact</h3>
+                <p>If you have questions about this policy or your data, email <a href="mailto:nuno@rockhometown.fund">nuno@rockhometown.fund</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="band" id="terms">
+        <div class="container-narrow">
+            <span class="eyebrow center">Legal</span>
+            <h2 class="section-title center">Terms of Use</h2>
+            <p class="legal-updated">Last updated: May 2026</p>
+
+            <div class="legal-section">
+                <h3>1. What Poker Gym Is</h3>
+                <p>Poker Gym is an educational practice app for poker strategy and probability. It does not offer real-money gambling, wagering of any kind, sports betting, casino games for stakes, cash-outs, or peer-to-peer money transfers. Every drill is a self-graded math or decision exercise. Nothing inside Poker Gym is, or should be interpreted as, an offer to gamble.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>2. No Guarantees About Your Real-World Play</h3>
+                <p>Poker Gym teaches concepts and patterns drawn from widely published poker theory. We make no representation, warranty, or promise that working through the app will improve your results in any real-money game, online or offline. Poker is a game of skill and variance. Use of the app does not guarantee winnings, ranking, or any specific outcome at the table.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>3. Eligibility</h3>
+                <p>You must be at least 13 years old to use Poker Gym. If you are between 13 and the age of majority in your jurisdiction, you may only use the app with the consent of a parent or guardian. The app is intended for users in jurisdictions where access to poker-strategy educational material is lawful. You are responsible for ensuring that your use complies with local laws.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>4. Account &amp; Acceptable Use</h3>
+                <p>You are responsible for the activity on your Poker Gym account and for keeping your sign-in credentials safe. You agree not to:</p>
+                <ul>
+                    <li>Use the app to harass, defraud, or harm other users.</li>
+                    <li>Attempt to reverse-engineer, decompile, or circumvent the technical measures that gate Premium content.</li>
+                    <li>Use automated tools, scrapers, or scripts to interact with the service in a way that is not part of normal app usage.</li>
+                    <li>Choose a display name that impersonates another person, is offensive, or violates third-party rights.</li>
+                </ul>
+                <p>We may suspend or terminate accounts that violate these rules.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>5. Subscriptions, Billing &amp; Cancellation</h3>
+                <p>Premium is offered as an auto-renewing subscription, billed either monthly or yearly. Pricing is displayed in your local currency at checkout and is set by Apple or Google for each region.</p>
+                <ul>
+                    <li><strong>Auto-renewal.</strong> Your subscription renews automatically at the end of each billing period unless cancelled at least 24 hours before the end of that period.</li>
+                    <li><strong>Cancellation.</strong> You can cancel anytime through your App Store (iOS) or Play Store (Android) subscription settings. Cancellation stops the next renewal; access continues through the end of the period you have already paid for.</li>
+                    <li><strong>Refunds.</strong> Refunds are handled by Apple or Google according to their store policies. We do not have the ability to issue store refunds directly. If you believe you were charged in error, contact Apple Support or Google Play Support.</li>
+                    <li><strong>Price changes.</strong> If we change the subscription price for renewals, you will be notified by Apple or Google in advance and given the opportunity to cancel before the new price takes effect.</li>
+                    <li><strong>Account deletion vs. subscription.</strong> Deleting your Poker Gym account does not cancel an active App Store or Play Store subscription. Cancel the store subscription separately.</li>
+                </ul>
+            </div>
+
+            <div class="legal-section">
+                <h3>6. Content &amp; Intellectual Property</h3>
+                <p>All theory text, drill content, generated problems, illustrations, branding, and code in Poker Gym are owned by Nuno Ricardo Moura Fontes or licensed to him. You are granted a limited, non-exclusive, non-transferable, revocable licence to use the app for your personal, non-commercial study. You may not redistribute, resell, or build derivative apps from Poker Gym content without prior written permission.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>7. Feedback</h3>
+                <p>If you send us suggestions, bug reports, or other feedback, you grant us a worldwide, royalty-free, perpetual licence to use that feedback to improve Poker Gym, without obligation to compensate or credit you.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>8. Disclaimers</h3>
+                <p>Poker Gym is provided on an "as is" and "as available" basis. To the maximum extent permitted by law, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the app will be uninterrupted, error-free, or that any specific drill content will be accurate in every edge case.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>9. Limitation of Liability</h3>
+                <p>To the maximum extent permitted by applicable law, in no event will Nuno Ricardo Moura Fontes, his contractors, or his affiliates be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, goodwill, or data, arising out of or related to your use of (or inability to use) Poker Gym. Our total liability for any direct damages is limited to the amount you have paid for the app in the twelve months preceding the claim.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>10. Termination</h3>
+                <p>You may stop using Poker Gym at any time and may delete your account from the in-app Settings. We may suspend or terminate access for accounts that violate these terms or the underlying platform policies (Apple App Store, Google Play). Sections that by their nature survive termination — Intellectual Property, Disclaimers, Limitation of Liability, and Governing Law — will continue to apply.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>11. Changes to These Terms</h3>
+                <p>We may update these Terms as the app evolves. Material changes will be reflected on this page along with an updated "Last updated" date. Continued use of the app after a change takes effect means the updated Terms apply to you.</p>
+            </div>
+
+            <div class="legal-section">
+                <h3>12. Governing Law &amp; Contact</h3>
+                <p>These Terms are governed by the laws of Portugal, without regard to its conflict-of-law rules, except where applicable consumer-protection laws in your jurisdiction grant you stronger rights that cannot be waived by contract. For questions about these Terms, email <a href="mailto:nuno@rockhometown.fund">nuno@rockhometown.fund</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#modules">Modules</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#support">Support</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#terms">Terms</a>
+            </div>
+            <p>&copy; 2026 Nuno Ricardo Moura Fontes. All rights reserved.</p>
+            <p class="footer-fineprint">Poker Gym is an educational practice app. No real-money gambling, no wagering, no cash-outs.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
